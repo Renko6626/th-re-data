@@ -104,4 +104,29 @@ for struct_name, struct in structs.items():
     print()
 ```
 
-If you have written scripts for importing into a tool like ghidra or IDA, please share them in an [issue](https://github.com/exphp-share/th-re-data/issues) or [on Discord](https://discord.gg/fvPJvHJ) and I can add them or link to them here.
+## Importing into Ghidra
+
+[`scripts/import_th_re_data.py`](scripts/import_th_re_data.py) imports `funcs.json` and `statics.json`
+into a Ghidra project (function/static names + comments).
+
+It is **safe by default**: it only fills in Ghidra's own placeholder names (`FUN_`/`DAT_`/no symbol/no
+comment) and never clobbers a name you've already set. Pass `--overwrite` to replace existing names, or
+`--dry-run` to just print the counts without touching the database.
+
+Two ways to run it (point it at a game's data folder, e.g. `data/th16.v1.00a/`):
+
+```bash
+# A) inside Ghidra: Script Manager, or
+#    analyzeHeadless <proj_dir> <proj> -process <prog> -postScript import_th_re_data.py data/th16.v1.00a
+#
+# B) standalone PyGhidra driver (Ghidra 12 dropped Jython, so headless = CPython + pyghidra):
+python scripts/import_th_re_data.py data/th16.v1.00a \
+    --project-dir DIR --project NAME --program /prog
+```
+
+(Data-symbol edits only persist via the driver's `proj.save()`; `analyzeHeadless -postScript` does not
+save them, though function renames persist either way. See the docstring at the top of the script.)
+
+If you have written import scripts for other tools (IDA, etc.), please share them in an
+[issue](https://github.com/exphp-share/th-re-data/issues) or [on Discord](https://discord.gg/fvPJvHJ)
+and I can add them or link to them here.
